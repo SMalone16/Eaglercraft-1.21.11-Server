@@ -135,7 +135,7 @@ The startup menu can currently load classroom project plugins such as:
 - **MathWorld — Beacon Challenges** (experimental, opt-in; dedicated protected math world; use `/math enter` and `/math exit`; test inventory recovery before classroom use; [project and rules](https://github.com/SMalone16/MathWorldMod))
 - **Theme Park** (opt-in, 70×70 flattened spawn, circular lazy river, elevated coaster, nighttime barrier; **back up your world before its first run**)
 
-A plugin can be disabled for one session without deleting its saved data.
+A plugin can be disabled for one session without deleting its saved data. MathWorld is an exception when a crash leaves an unrecovered inventory snapshot: the picker refuses to start without MathWorld until affected players reconnect and their original inventory is restored. Keep the MathWorld vault directory in your world backups.
 
 This makes it easy to test student mods independently when one project is unfinished or causing problems.
 

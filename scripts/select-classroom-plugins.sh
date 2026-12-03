@@ -247,6 +247,15 @@ remove_managed_classroom_jars() {
 }
 
 install_selected_plugins() {
+  # Refuse to start without MathWorld while a player has an unrecovered
+  # inventory snapshot. The player must reconnect with MathWorld enabled,
+  # or a teacher must recover the snapshot from a backup.
+  if [ "${PLUGIN_SELECTED[mathworld]:-0}" != "1" ] && compgen -G "$PLUGIN_DIR/MathWorld/vault/*.yml" >/dev/null; then
+    echo "ERROR: MathWorld has unrecovered player inventory snapshots." >&2
+    echo "Enable MathWorld and have affected players reconnect before disabling it." >&2
+    echo "Do not delete the vault directory or snapshots." >&2
+    exit 1
+  fi
   remove_managed_classroom_jars
 
   local id target temp expected_version actual_version
