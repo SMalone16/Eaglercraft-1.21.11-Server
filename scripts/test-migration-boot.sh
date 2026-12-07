@@ -3,10 +3,12 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 LOG="$ROOT/migration-boot.log"
-FIFO="$(mktemp -u)"
+FIFO_DIR="$(mktemp -d)"
+FIFO="$FIFO_DIR/console"
 mkfifo "$FIFO"
 exec 3<>"$FIFO"
 rm "$FIFO"
+rmdir "$FIFO_DIR"
 CLASSROOM_PLUGINS=none CLASSROOM_TUFF_AUTO_INSTALL=0 PAPER_JAVA_OPTS="-Xms1G -Xmx3G" VELOCITY_JAVA_OPTS="-Xms256M -Xmx512M" \
   bash scripts/start-migration-lab.sh <&3 >"$LOG" 2>&1 &
 PID=$!
@@ -24,7 +26,7 @@ trap cleanup EXIT
 ready=false
 for _ in $(seq 1 360); do
   kill -0 "$PID" 2>/dev/null || { echo "Experimental stack exited early"; exit 1; }
-  if grep -q 'Done (' "$LOG" && curl --fail --silent --show-error --max-time 5 http://127.0.0.1:25567/js/ -o /tmp/migration-client.html; then
+  if grep -Eq 'Done \([^)]+\)! For help' "$LOG" && curl --fail --silent --show-error --max-time 5 http://127.0.0.1:25567/js/ -o /tmp/migration-client.html; then
     ready=true
     break
   fi
