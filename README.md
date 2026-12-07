@@ -72,21 +72,11 @@ That's it.
 
 ## Classroom defaults and operator permissions
 
-PvP is **disabled by default** (`pvp=false` in `server/server.properties`), and **Malone** is preconfigured as a level-4 operator in `server/ops.json` using the standard offline-mode UUID. If an existing world or proxy assigns `Malone` a different UUID, check and correct operator status from the server terminal after login (`op Malone`).
+PvP is **disabled by default**. The backend listens only on loopback and no player is an operator by default. Use the local Paper console for administrator commands (omit the leading slash). Do not grant in-game operator permissions on the unauthenticated server, even temporarily: a username does not prove identity.
 
-**Security warning:** This server does **not authenticate usernames**. **Anyone with the public classroom link can log in as `Malone` and receive administrator permissions.** Only use this auto-op convenience after securing access and adding account authentication. A public Codespaces port is accessible to people outside school.
+**Existing Codespaces:** Stop Paper first. If the auto-update refuses due to local changes, inspect `git status --short` and back up local files and worlds before reconciling. If `server/ops.json` contains entries, back it up outside the repo and clear it to `[]` before restarting. The startup smoke test rejects nonempty operator lists. Keep port 25565 private; only port 25567 serves students.
 
-To grant another trusted teacher operator permissions after login, type in the **Paper console**:
-
-```text
-op YourMinecraftUsername
-```
-
-To remove operator permissions:
-
-```text
-deop YourMinecraftUsername
-```
+This is privilege hardening, not account authentication. Anyone with the public link can still impersonate ordinary usernames. Persistent wallets, land ownership and other identity-dependent features require real authentication or a trusted access design before public use.
 
 ### TigerCraft startup screen
 
@@ -149,7 +139,7 @@ Use a dedicated, backed-up Codespace/world. From the repository terminal, run:
 CLASSROOM_PLUGINS=economy bash startup.sh
 ```
 
-This selects only Minecraft Economy. The picker rejects mixing it with other classroom plugins and excludes it from the "all" selection. Existing core compatibility plugins remain enabled. The plugin initially locks player logins: stop the server, review/remove insecure auto-op and secure access/identity before setting `identity-reviewed: true` in `server/plugins/MinecraftEconomy/config.yml`. This flag is an acknowledgement, not authentication; never deploy persistent wallets using public unauthenticated usernames. Restart in economy mode, then run `economy setup` from the Paper console to install three protected merchant signs near spawn. Students use the usual /js/ browser client and need no commands. Keep the world, player data and economy ledger backed up together. See [Minecraft Economy](https://github.com/SMalone16/MinecraftEconomy) for balance defaults and the live-test checklist.
+This selects only Minecraft Economy. The picker rejects mixing it with other classroom plugins and excludes it from the "all" selection. Existing core compatibility plugins remain enabled. The plugin initially locks player logins: stop the server, secure access/identity before setting `identity-reviewed: true` in `server/plugins/MinecraftEconomy/config.yml`. This flag is an acknowledgement, not authentication; never deploy persistent wallets using public unauthenticated usernames. Restart in economy mode, then run `economy setup` from the Paper console to install three protected merchant signs near spawn. Students use the usual /js/ browser client and need no commands. Keep the world, player data and economy ledger backed up together. See [Minecraft Economy](https://github.com/SMalone16/MinecraftEconomy) for balance defaults and the live-test checklist.
 
 
 ## If students cannot connect

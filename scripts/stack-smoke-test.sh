@@ -14,9 +14,15 @@ fail() {
 bash -n startup.sh
 bash -n scripts/install-tuff-client.sh
 bash -n scripts/diagnose-world-mapping.sh
-[ "$VIAVERSION_VERSION" = "5.12.1" ] || fail "ViaVersion and ViaBackwards should use stable 5.12.1"
-[ "$VIAVERSION_SHA256" = "b8033807e7182c35003a45962352dd642c1e91880ca281da3a43cb6f481a95a2" ] || fail "Unreviewed ViaVersion binary checksum"
-[ "$VIABACKWARDS_SHA256" = "29d94d3a26c85c8a327574b2322db4078992ae457f0173325431a12aac384911" ] || fail "Unreviewed ViaBackwards binary checksum"
+# Pins are reviewed in stack-versions.env; verify matching stable asset URLs and actual bytes.
+[[ "$VIAVERSION_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "Via version must be a stable numeric release"
+[ "$VIAVERSION_URL" = "https://github.com/ViaVersion/ViaVersion/releases/download/$VIAVERSION_VERSION/ViaVersion-$VIAVERSION_VERSION.jar" ] || fail "Unexpected ViaVersion asset URL"
+[ "$VIABACKWARDS_URL" = "https://github.com/ViaVersion/ViaBackwards/releases/download/$VIAVERSION_VERSION/ViaBackwards-$VIAVERSION_VERSION.jar" ] || fail "Unexpected ViaBackwards asset URL"
+for hash in "$VIAVERSION_SHA256" "$VIABACKWARDS_SHA256"; do
+  [[ "$hash" =~ ^[0-9a-f]{64}$ ]] || fail "Invalid Via asset digest"
+done
+printf '%s  %s\n' "$VIAVERSION_SHA256" "server/plugins/ViaVersion-$VIAVERSION_VERSION.jar" | sha256sum -c - >/dev/null || fail "ViaVersion checksum mismatch"
+printf '%s  %s\n' "$VIABACKWARDS_SHA256" "server/plugins/ViaBackwards-$VIAVERSION_VERSION.jar" | sha256sum -c - >/dev/null || fail "ViaBackwards checksum mismatch"
 grep -q 'ARCHIVE_GIT_BLOB="dfeba8c1ffa6d935ab9b5ae9f4d4b8ffb884233e"' scripts/install-tuff-client.sh ||
   fail "Pinned TuffClient JS archive identity changed unexpectedly"
 bash -n scripts/install-managed-dependencies.sh
@@ -47,10 +53,11 @@ grep -q '^network-compression-threshold=-1$' server/server.properties ||
   fail "Paper backend compression must be disabled behind local Velocity"
 grep -q '^pvp=false$' server/server.properties ||
   fail "Classroom PvP must default to disabled"
-grep -q '"name": "Malone"' server/ops.json ||
-  fail "Default operator Malone is missing"
-grep -q '"uuid": "1f2cc1e1-e3bc-3db6-922b-5410d78b2ad2"' server/ops.json ||
-  fail "Default operator Malone has the wrong offline-mode UUID"
+# Offline usernames are not authenticated. Never launch with persisted operators.
+[ -f server/ops.json ] && [ "$(tr -d '[:space:]' < server/ops.json)" = '[]' ] ||
+  fail "Unsafe operator list: stop Paper, back up ops.json, clear it to [] and use the local console for admin tasks"
+grep -q '^server-ip=127\.0\.0\.1$' server/server.properties ||
+  fail "Paper must listen on loopback only"
 grep -q 'screenChanged: function(screenName)' velocity/plugins/eaglerweb/web/js/index.html ||
   fail "TigerCraft splash must wait for client main-menu callback"
 grep -q '^http_websocket_compression_level = 3$' velocity/plugins/eaglerxserver/settings.toml ||

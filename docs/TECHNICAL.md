@@ -20,8 +20,8 @@ Velocity 3.5
     │ uncompressed backend connection
     ▼
 Paper 1.21.11
-    ├─ ViaVersion 5.12.0
-    ├─ ViaBackwards 5.12.0
+    ├─ ViaVersion 5.12.3
+    ├─ ViaBackwards 5.12.3
     ├─ ViaRewind 4.2.0
     ├─ TuffXPlus 1.1.1
     └─ selected classroom plugins
@@ -371,16 +371,16 @@ backend plugins.
 
 | Runtime | Stable version in this change | Finding |
 | --- | --- | --- |
-| ViaVersion | 5.12.1 | 5.12.0 → 5.12.1, upstream bug fixes; test old-client packet/registry mapping |
-| ViaBackwards | 5.12.1 | 5.12.0 → 5.12.1, old-client mappings and entity fixes |
+| ViaVersion | 5.12.3 | 5.12.1 → 5.12.3, upstream bug fixes; test old-client packet/registry mapping |
+| ViaBackwards | 5.12.3 | 5.12.1 → 5.12.3, old-client mappings and entity fixes |
 | ViaRewind | 4.2.0 | Already latest stable as inspected; do not change |
 | TuffXPlus | 1.1.1 | Latest **stable** release; 1.1.2-beta exists on upstream `builds/`, not auto-enabled |
 | EaglerXServer / EaglerWeb / EaglerXRewind | 1.1.1 | Already latest stable as inspected; do not change |
 | Paper | 1.21.11 | World generator is already modern; Paper JAR is provisioned on first startup |
 
 Upstream references:
-- https://github.com/ViaVersion/ViaVersion/releases/tag/5.12.1
-- https://github.com/ViaVersion/ViaBackwards/releases/tag/5.12.1
+- https://github.com/ViaVersion/ViaVersion/releases/tag/5.12.3
+- https://github.com/ViaVersion/ViaBackwards/releases/tag/5.12.3
 - https://github.com/TuffNetwork/TuffXPlus/issues/62
 - https://github.com/TuffNetwork/TuffXPlus/issues/53
 - https://github.com/TuffNetwork/TuffXPlus/tree/main/builds
@@ -432,7 +432,7 @@ older working Via copies, reducing the chance of a partial upgrade.
 
 1. Create an off-server backup of `server/world*` and `server/plugins/`
    including plugin configurations (avoid distributing player data).
-2. Restart with updated ViaVersion/ViaBackwards **5.12.1** and stable
+2. Restart with updated ViaVersion/ViaBackwards **5.12.3** and stable
    TuffXPlus **1.1.1**. Check `/plugins` and server console for load errors.
 3. Compare identical block positions in a native Java 1.21.11 client and
    `/tuff/`. Check Y=-40 to -59 **in the Overworld** only.
@@ -442,3 +442,7 @@ older working Via copies, reducing the chance of a partial upgrade.
 5. If both Java and TuffClient show missing blocks, investigate saved region
    files/world generator or student-plugin terrain edits separately; do not
    infer a packet problem from the screenshot alone.
+
+## Operator safety
+
+Paper is bound to 127.0.0.1; the proxy remains the only public entry point. Offline usernames are unauthenticated, so startup requires an empty `server/ops.json`. Use the local console for administration. Back up and reconcile local tracked configuration before pulling updates; never delete world data to resolve a Git conflict. This does not provide player authentication.
