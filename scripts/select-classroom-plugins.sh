@@ -117,6 +117,7 @@ print_menu() {
   echo
   echo "Core server/compatibility plugins stay enabled automatically."
   echo "Toggle only the student/classroom plugins you want to test."
+  echo "Minecraft Economy is a standalone private playtest; select it alone."
   echo "Select u for the full four-plugin Undercity adventure."
   echo
 
@@ -138,7 +139,7 @@ print_menu() {
 
   echo
   echo " u) UNDERCITY - City + Zombies + Lucky Chests + Eaglervators"
-  echo " a) enable every READY plugin"
+  echo " a) enable every READY plugin except exclusive Minecraft Economy"
   echo " n) disable all classroom plugins"
   echo " r) refresh build availability"
   echo " s) START SERVER with this selection"
@@ -197,7 +198,7 @@ set_selection_from_env() {
       ;;
     all)
       for id in "${PLUGIN_IDS[@]}"; do
-        if [ "${PLUGIN_AVAILABLE[$id]}" = "1" ]; then
+        if [ "$id" != "economy" ] && [ "${PLUGIN_AVAILABLE[$id]}" = "1" ]; then
           PLUGIN_SELECTED["$id"]=1
         fi
       done
@@ -247,6 +248,15 @@ remove_managed_classroom_jars() {
 }
 
 install_selected_plugins() {
+  if [ "${PLUGIN_SELECTED[economy]:-0}" = "1" ]; then
+    local other
+    for other in "${PLUGIN_IDS[@]}"; do
+      if [ "$other" != "economy" ] && [ "${PLUGIN_SELECTED[$other]}" = "1" ]; then
+        echo "ERROR: Minecraft Economy must run alone. Disable other classroom plugins or use CLASSROOM_PLUGINS=economy." >&2
+        exit 1
+      fi
+    done
+  fi
   # Refuse to start without MathWorld while a player has an unrecovered
   # inventory snapshot. The player must reconnect with MathWorld enabled,
   # or a teacher must recover the snapshot from a backup.
@@ -384,8 +394,9 @@ while true; do
       fi
       ;;
     a|A)
+      PLUGIN_SELECTED["economy"]=0
       for id in "${PLUGIN_IDS[@]}"; do
-        if [ "${PLUGIN_AVAILABLE[$id]}" = "1" ]; then
+        if [ "$id" != "economy" ] && [ "${PLUGIN_AVAILABLE[$id]}" = "1" ]; then
           PLUGIN_SELECTED["$id"]=1
         fi
       done

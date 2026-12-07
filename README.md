@@ -133,6 +133,7 @@ The startup menu can currently load classroom project plugins such as:
 - **Eagler Trees**
 - **Eagler City**
 - **MathWorld — Beacon Challenges** (experimental, opt-in; dedicated protected math world; use `/math enter` and `/math exit`; test inventory recovery before classroom use; [project and rules](https://github.com/SMalone16/MathWorldMod))
+- **Minecraft Economy — Settlement** (exclusive opt-in playtest; persistent property and wallet, resource trading, daily construction/hunting and fines; see [setup and safety](https://github.com/SMalone16/MinecraftEconomy))
 - **Theme Park** (opt-in, 70×70 flattened spawn, circular lazy river, elevated coaster, nighttime barrier; **back up your world before its first run**)
 
 A plugin can be disabled for one session without deleting its saved data. MathWorld is an exception when a crash leaves an unrecovered inventory snapshot: the picker refuses to start without MathWorld until affected players reconnect and their original inventory is restored. Keep the MathWorld vault directory in your world backups.
@@ -140,6 +141,16 @@ A plugin can be disabled for one session without deleting its saved data. MathWo
 This makes it easy to test student mods independently when one project is unfinished or causing problems.
 
 ---
+
+## Minecraft Economy — private playtest
+Use a dedicated, backed-up Codespace/world. From the repository terminal, run:
+
+```bash
+CLASSROOM_PLUGINS=economy bash startup.sh
+```
+
+This selects only Minecraft Economy. The picker rejects mixing it with other classroom plugins and excludes it from the "all" selection. Existing core compatibility plugins remain enabled. The plugin initially locks player logins: stop the server, review/remove insecure auto-op and secure access/identity before setting `identity-reviewed: true` in `server/plugins/MinecraftEconomy/config.yml`. This flag is an acknowledgement, not authentication; never deploy persistent wallets using public unauthenticated usernames. Restart in economy mode, then run `economy setup` from the Paper console to install three protected merchant signs near spawn. Students use the usual /js/ browser client and need no commands. Keep the world, player data and economy ledger backed up together. See [Minecraft Economy](https://github.com/SMalone16/MinecraftEconomy) for balance defaults and the live-test checklist.
+
 
 ## If students cannot connect
 
