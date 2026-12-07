@@ -1,0 +1,99 @@
+name: Review upstream dependency updates
+on:
+  schedule:
+    - cron: '17 10 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: managed-dependency-monitor
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      changed: ${{ steps.proposal.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Test release selection
+        run: python3 -m unittest discover -s scripts -p test_dependency_updates.py
+      - name: Check upstream release metadata
+        id: proposal
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/check_dependency_updates.py --apply | tee -a "$GITHUB_STEP_SUMMARY"
+          if git diff --quiet -- stack-versions.env; then
+            echo changed=false >> "$GITHUB_OUTPUT"
+          else
+            echo changed=true >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verify downloaded binaries and stack topology
+        if: steps.proposal.outputs.changed == 'true'
+        run: |
+          bash scripts/install-managed-dependencies.sh
+          bash scripts/stack-smoke-test.sh
+          git diff -- stack-versions.env > /tmp/via-update.patch
+      - uses: actions/upload-artifact@v4
+        if: steps.proposal.outputs.changed == 'true'
+        with:
+          name: reviewed-via-patch
+          path: /tmp/via-update.patch
+          retention-days: 1
+  propose:
+    needs: validate
+    if: needs.validate.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: reviewed-via-patch
+          path: /tmp/reviewed
+      - name: Open review-only pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git apply --check /tmp/reviewed/via-update.patch
+          git apply /tmp/reviewed/via-update.patch
+          test "$(git diff --name-only)" = stack-versions.env
+          version="$(sed -n 's/^VIAVERSION_VERSION="\([0-9.]*\)"$/\1/p' stack-versions.env)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          branch="automation/via-$version"
+          gh auth setup-git
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" != "$GITHUB_SHA" ]; then
+            echo 'main changed during validation; retry on next run.'
+            exit 0
+          fi
+          if [ -n "$(gh pr list --state all --head "$branch" --json number --jq '.[0].number // empty')" ]; then
+            echo "An update PR already exists or was previously reviewed for $version."
+            exit 0
+          fi
+          if [ -n "$(git ls-remote --heads origin "$branch")" ]; then
+            echo "Existing branch $branch requires manual review; refusing to overwrite."
+            exit 1
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git add stack-versions.env
+          git commit -m "Propose ViaVersion and ViaBackwards $version"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --title "Review Via pair $version" --body "Matched stable releases with official SHA-256 digests. The read-only validation job downloaded and verified the binaries and passed the static stack smoke test. Review release notes and run a live browser playtest before merging. No automatic merge."
