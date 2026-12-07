@@ -74,6 +74,25 @@ def update_pair(data, via, backwards):
     return data
 
 
+def report_papermc(project):
+    root = f"https://fill.papermc.io/v3/projects/{project}"
+    headers = {"User-Agent": "TigerCraft-monitor/1.0 (https://github.com/SMalone16/Eaglercraft-1.21.11-Server)"}
+
+    def get(url):
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as response:
+            return json.load(response)
+
+    versions = {v for group in get(root)["versions"].values() for v in group
+                if re.fullmatch(r"\d+\.\d+(?:\.\d+)?", v)}
+    for v in sorted(versions, key=lambda x: tuple(map(int, x.split("."))), reverse=True)[:5]:
+        builds = get(f"{root}/versions/{v}/builds")
+        stable = [b["id"] for b in builds if b["channel"] in ("STABLE", "RECOMMENDED")]
+        if stable:
+            print(f"PaperMC {project}: latest reviewed-channel candidate {v} build {max(stable)} (manual review only)")
+            return
+    print(f"PaperMC {project}: no stable/recommended build among five newest numeric releases; review manually")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--apply", action="store_true", help="Modify only the checked-out pins")
@@ -86,6 +105,11 @@ def main():
                       ("TuffNetwork/TuffXPlus", "TUFFXPLUS_VERSION")]:
         release = get_release(repo)
         print(f"{repo}: pinned {read_pin(data, pin)}, latest stable {release['tag_name']} (review manually)")
+    for project in ("paper", "velocity"):
+        try:
+            report_papermc(project)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            print(f"PaperMC {project}: monitor unavailable ({type(error).__name__}); review manually")
     if args.apply and candidate != data:
         PINS.write_text(candidate)
 

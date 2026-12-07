@@ -45,6 +45,9 @@ jobs:
           fi
           diff -u classroom/client-splashes.txt "${SPLASH_FILES[0]}"
 
+      - name: Test dependency release selection
+        run: python3 -m unittest discover -s scripts -p test_dependency_updates.py
+
       - name: Install pinned managed dependencies
         run: bash scripts/install-managed-dependencies.sh
 
