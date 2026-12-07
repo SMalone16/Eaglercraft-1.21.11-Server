@@ -1,3 +1,5 @@
+> **EXPERIMENTAL ONLY — DO NOT MERGE OR RUN AGAINST PRODUCTION WORLDS.** This branch targets Java 25, Paper 26.3 build 273 and Velocity 4.3.1 build 45. See [migration lab instructions](docs/MIGRATION-LAB.md). Start with `bash scripts/start-migration-lab.sh` in a **new** Codespace; the normal startup command intentionally refuses outside an isolated lab. Keep port 25567 private. The production quick-start text below applies to the stable branch only.
+
 # Eaglercraft Classroom Server
 
 Run a browser-based Minecraft classroom server from GitHub Codespaces.

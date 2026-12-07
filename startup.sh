@@ -3,65 +3,16 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Existing Codespaces do not automatically receive merges to GitHub main.
-# Before reading the session plugin catalog, update this checkout safely.
-# Never force-reset, switch branches, or overwrite an educator's local edits.
-update_classroom_checkout() {
-  if [ "${CLASSROOM_AUTO_UPDATE:-1}" = "0" ]; then
-    echo "Automatic server-source update disabled (CLASSROOM_AUTO_UPDATE=0)."
-    return 0
-  fi
-  if ! command -v git >/dev/null 2>&1 || ! git -C "$ROOT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    echo "Not a Git checkout; using installed server files."
-    return 0
-  fi
-  local branch
-  branch="$(git -C "$ROOT_DIR" symbolic-ref --short -q HEAD || true)"
-  if [ "$branch" != "main" ]; then
-    echo "Source update skipped: current branch is '${branch:-detached HEAD}', not main."
-    return 0
-  fi
-  if ! git -C "$ROOT_DIR" remote get-url origin >/dev/null 2>&1; then
-    echo "Source update skipped: origin remote is not configured."
-    return 0
-  fi
-
-  echo "Checking GitHub main for classroom server updates..."
-  if ! GIT_TERMINAL_PROMPT=0 timeout 20 git -C "$ROOT_DIR" fetch --quiet origin main; then
-    echo "WARNING: Could not check GitHub; using local checkout."
-    return 0
-  fi
-
-  local current remote base
-  current="$(git -C "$ROOT_DIR" rev-parse HEAD)"
-  remote="$(git -C "$ROOT_DIR" rev-parse refs/remotes/origin/main)"
-  [ "$current" != "$remote" ] || { echo "Classroom server checkout is current."; return 0; }
-  base="$(git -C "$ROOT_DIR" merge-base HEAD origin/main || true)"
-  if [ "$base" != "$current" ]; then
-    echo "WARNING: Local branch has additional/divergent commits. Not overwriting your work."
-    echo "Review with: git log --oneline --graph --left-right main...origin/main"
-    return 0
-  fi
-  if ! git -C "$ROOT_DIR" diff --quiet || ! git -C "$ROOT_DIR" diff --cached --quiet; then
-    echo "WARNING: GitHub has a new server update, but tracked files have local changes."
-    echo "The update was NOT applied. Back up/reconcile local edits before updating."
-    echo "To inspect: git status --short"
-    return 0
-  fi
-  if git -C "$ROOT_DIR" merge --ff-only --quiet origin/main; then
-    echo "Updated classroom server files to latest GitHub main."
-  else
-    echo "WARNING: Could not fast-forward (possibly untracked file conflict)."
-    echo "Local files were preserved. Inspect: git status --short"
-  fi
-}
-
-update_classroom_checkout
-VELOCITY_JAR="$ROOT_DIR/velocity/velocity-3.5.0-all.jar"
-PAPER_JAR="$ROOT_DIR/server/server.jar"
-
-PAPER_VERSION="1.21.11"
-PAPER_USER_AGENT="Eaglercraft-Classroom-Server/2.0 (https://github.com/SMalone16/Eaglercraft-1.21.11-Server)"
+# This branch is an experimental lab, never an in-place world upgrade.
+if [ "${CLASSROOM_MIGRATION_LAB:-0}" != "1" ] || [ ! -f "$ROOT_DIR/.migration-lab-marker" ] || [[ "$(basename "$ROOT_DIR")" != .migration-lab-* ]]; then
+  echo "REFUSED: Start this experimental branch with bash scripts/start-migration-lab.sh in a separate Codespace."
+  exit 1
+fi
+JAVA_SPEC="$(java -XshowSettings:properties -version 2>&1 | awk -F ' = ' '/java.specification.version =/ {print $2}')"
+[ "$JAVA_SPEC" = "25" ] || { echo "Java 25 required; rebuild the experimental devcontainer."; exit 1; }
+VELOCITY_JAR="$ROOT_DIR/velocity/velocity-4.3.1-45.jar"
+PAPER_JAR="$ROOT_DIR/server/server-26.3-273.jar"
+PAPER_VERSION="26.3"
 
 CPU_COUNT="$(nproc 2>/dev/null || echo 2)"
 TOTAL_MEM_MB="$(awk '/MemTotal:/ { print int($2 / 1024) }' /proc/meminfo 2>/dev/null || echo 8192)"
@@ -97,6 +48,8 @@ for command_name in java jar curl; do
   fi
 done
 
+python3 "$ROOT_DIR/scripts/install-experimental-runtime.py"
+
 if [ ! -f "$VELOCITY_JAR" ]; then
   echo "ERROR: Velocity JAR not found: $VELOCITY_JAR"
   exit 1
@@ -122,37 +75,7 @@ echo
 echo "Validating classroom stack topology..."
 bash "$ROOT_DIR/scripts/stack-smoke-test.sh"
 
-if [ ! -f "$PAPER_JAR" ]; then
-  echo
-  echo "Paper $PAPER_VERSION launcher is not present yet."
-  echo "Finding the latest stable Paper $PAPER_VERSION build..."
-
-  BUILDS_JSON="$(curl -L --fail --show-error -sS \
-    -H "User-Agent: $PAPER_USER_AGENT" \
-    "https://fill.papermc.io/v3/projects/paper/versions/$PAPER_VERSION/builds")"
-
-  if ! command -v jq >/dev/null 2>&1; then
-    echo "jq is not installed. Installing it..."
-    sudo apt-get update -qq
-    sudo apt-get install -y jq
-  fi
-
-  PAPER_URL="$(printf '%s' "$BUILDS_JSON" | \
-    jq -r 'first(.[] | select(.channel == "STABLE") | .downloads."server:default".url) // empty')"
-
-  if [ -z "$PAPER_URL" ]; then
-    echo "ERROR: Could not find a stable Paper $PAPER_VERSION download."
-    exit 1
-  fi
-
-  echo "Downloading official Paper $PAPER_VERSION server..."
-  curl -L --fail --show-error --retry 3 --retry-delay 2 \
-    -H "User-Agent: $PAPER_USER_AGENT" \
-    "$PAPER_URL" \
-    -o "$PAPER_JAR"
-
-  echo "Paper downloaded."
-fi
+[ -f "$PAPER_JAR" ] || { echo "Verified Paper launcher missing"; exit 1; }
 
 VELOCITY_PID=""
 
@@ -201,8 +124,8 @@ echo "Starting Paper $PAPER_VERSION classroom server on port 25565..."
 echo
 echo "When the server is ready:"
 echo "  1. Open the PORTS tab in Codespaces."
-echo "  2. Make port 25567 PUBLIC."
-echo "  3. Share the forwarded URL with /js/ for the known-good client."
+echo "  2. Keep port 25567 PRIVATE in this experimental lab."
+echo "  3. Open the private forwarded /js/ URL yourself for compatibility testing."
 echo "  4. The root URL shows the isolated modern/experimental client slots."
 echo
 echo "Codespaces should detect this address and forward the port:"

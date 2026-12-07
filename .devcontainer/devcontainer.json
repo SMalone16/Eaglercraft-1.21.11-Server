@@ -1,6 +1,6 @@
 {
-  "name": "Eaglercraft Classroom Server",
-  "image": "mcr.microsoft.com/devcontainers/java:1-21-bookworm",
+  "name": "TigerCraft Java 25 Experimental Lab",
+  "image": "mcr.microsoft.com/devcontainers/java:25-bookworm",
   "forwardPorts": [
     25567
   ],

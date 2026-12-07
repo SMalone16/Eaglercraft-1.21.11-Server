@@ -16,16 +16,16 @@ env:
 jobs:
   validate-stack:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Set up Java 21
+      - name: Set up Java 25
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "25"
 
       - name: Verify classroom-safe JS splash resource
         run: |
@@ -50,3 +50,18 @@ jobs:
 
       - name: Run stack smoke test
         run: bash scripts/stack-smoke-test.sh
+
+      - name: Check migration launcher syntax
+        run: |
+          bash -n scripts/start-migration-lab.sh scripts/test-migration-boot.sh
+          python3 -m py_compile scripts/install-experimental-runtime.py
+      - name: Boot isolated experimental stack (no classroom plugins)
+        run: bash scripts/test-migration-boot.sh
+      - name: Upload migration logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: migration-boot-logs
+          path: migration-boot.log
+          if-no-files-found: ignore
+          retention-days: 7
