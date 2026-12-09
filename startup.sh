@@ -119,8 +119,10 @@ if [ "${CLASSROOM_TUFF_AUTO_INSTALL:-1}" = "1" ]; then
 fi
 
 echo
-if [ "${CLASSROOM_LEGACY_DIAMONDS:-0}" = "1" ]; then
-  echo "Enabling opt-in legacy-client diamond generation..."
+LEGACY_FLOOR="${CLASSROOM_LEGACY_FLOOR:-1}"
+bash "$ROOT_DIR/scripts/configure-legacy-floor.sh" "$LEGACY_FLOOR"
+if [ "${CLASSROOM_LEGACY_DIAMONDS:-$LEGACY_FLOOR}" = "1" ]; then
+  echo "Enabling rare legacy-client diamond generation..."
   bash "$ROOT_DIR/scripts/install-legacy-diamond-pack.sh"
 fi
 
@@ -208,7 +210,8 @@ echo "When the server is ready:"
 echo "  1. Open the PORTS tab in Codespaces."
 echo "  2. Make port 25567 PUBLIC."
 echo "  3. Share the forwarded URL with /js/ for the known-good client."
-echo "  4. The root URL shows the isolated modern/experimental client slots."
+echo "  4. Legacy floor mode: $LEGACY_FLOOR (0 = full-depth test)."
+echo "  5. In legacy mode, confirm the floor and diamond packs with: datapack list enabled."
 echo
 echo "Codespaces should detect this address and forward the port:"
 echo "http://localhost:25567/"

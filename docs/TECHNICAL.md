@@ -342,7 +342,7 @@ TuffXPlus; inspect `server/plugins/TuffXPlus/config.yml` for
 `y0.y0-enabled: true` and `world` in `y0.enabled-worlds`. Restart Paper
 after changing its config, and test from `/tuff/`, not `/js/`.
 
-**Important:** We intentionally do **not** rewrite the world generator to
+**Important:** We intentionally do **not** rewrite existing terrain to
 make bedrock appear at Y=0. That could invalidate old chunks, underground
 caves, builds, and the expected ore distribution. Nor does enabling a client
 regenerate previously explored chunks: Paper already generates the negative-Y
@@ -409,7 +409,7 @@ Check that:
    automatically enable the Nether or End without testing dimension support.
 2. `server/plugins/ViaBackwards/config.yml` has
    `bedrock-at-y-0: false`; the synthetic bedrock option can obstruct
-   negative-Y gameplay for older clients.
+   negative-Y gameplay for older clients. Use CLASSROOM_LEGACY_FLOOR=0 for this test.
 3. The client used for the full-depth test is `/tuff/` and its y0 handshake
    succeeds; `/js/` is the protected stable client, not the full-depth client.
 4. Compare the **same chunk coordinates and dimension** in a real 1.21.11
@@ -423,7 +423,7 @@ Check that:
    conclusively fixed in a stable release.
 
 **Do not erase `region/`, create a replacement world, globally shift chunks,
-or turn on synthetic Y0 bedrock as a supposed fix.** Stop Paper cleanly
+or turn on synthetic Y0 bedrock during full-depth testing.** Stop Paper cleanly
 and back up the Codespace's actual world before testing any plugin changes.
 The updated Via JAR installer now downloads/checks new JARs before deleting
 older working Via copies, reducing the chance of a partial upgrade.
@@ -448,13 +448,14 @@ older working Via copies, reducing the chance of a partial upgrade.
 Paper is bound to 127.0.0.1; the proxy remains the only public entry point. Offline usernames are unauthenticated, so startup requires an empty `server/ops.json`. Use the local console for administration. Back up and reconcile local tracked configuration before pulling updates; never delete world data to resolve a Git conflict. This does not provide player authentication.
 
 
-## Legacy-client diamond workaround
+## Legacy classroom floor and rare diamond generation
 
-The optional `CLASSROOM_LEGACY_DIAMONDS=1 bash startup.sh` installs `classroom/datapacks/tigercraft-legacy-diamonds` in the default normal Overworld's datapacks directory before Paper starts. Back up the stopped world first. The installer refuses to replace a differently configured pack or target a different world. The pack uses 1.21.11 data format 94.1 and overrides only `minecraft:ore_diamond_medium`'s placed feature. Vanilla uses two attempts uniformly at Y=-64 through -4. The replacement makes three attempts with 2:1 weighted deep/shallow ranges, preserving two deep attempts **in expectation** and adding one shallow attempt at Y=5–15. Veins may extend a few blocks outside their placement height. Other diamond features remain vanilla; the ore rules still require replaceable stone/deepslate and may discard air-exposed ore. This is not a guaranteed vein in each chunk or an exact preservation of the seed's original ore positions.
+Normal startup uses `CLASSROOM_LEGACY_FLOOR=1`. ViaBackwards 5.12.3's `bedrock-at-y-0: true` sends fake bedrock in the lowest visible section to legacy clients (including updates); it does not place actual bedrock in region files and can have client/server collision discrepancies. The source implementation only fills a non-null lowest section, so an entirely absent section may still appear open. The independent `tigercraft-legacy-floor` datapack checks online non-spectator player positions once per tick, only in the Overworld, and if feet are at Y<=0.99 teleports them to the motion-blocking surface of the current column. It does not scan blocks, force-load distant chunks, use entities/scoreboards, or change existing terrain. Surface rescue is a fallback, not a physical server collision plane; test caves, water and multiplayer before classroom rollout. All non-spectator players (including Java clients) are subject to the guard in this classroom profile. The server's true world height remains -64 to 319. The Nether/End do not use the rescue guard; the ViaBackwards visual option is global for legacy clients.
 
-- This is a workaround for the stable client, not a fix to its height range. No existing region blocks are changed, and the pack does not retro-generate ore. Use ungenerated chunks to test. It affects all players in the Overworld and can affect economy balance.
-- In the Paper console, check `datapack list enabled` and look for `file/tigercraft-legacy-diamonds`. If present only under available packs, run `datapack enable "file/tigercraft-legacy-diamonds"` and restart. If startup reports a registry or datapack error, stop and remove the installed pack directory after backing it up; do not use safe mode on the only classroom world.
-- Validate on a disposable copy: start Paper 1.21.11, generate new Overworld chunks, verify natural diamond ore around Y=10 and that it drops diamonds when mined using an iron pickaxe in /js/. Separately compare negative-Y terrain in native Java and /tuff/. The CI fixture verifies the JSON structure, installation idempotency and conflict handling; it is not a live game integration test.
-- To return to vanilla generation, stop Paper, move only `server/world/datapacks/tigercraft-legacy-diamonds` outside the datapacks directory, and restart without the environment flag. Already-generated ores stay as they are. Do not delete region files.
+`scripts/configure-legacy-floor.sh` changes only the existing ViaBackwards key, backs up the first original config, or extracts defaults from the verified pinned JAR if absent. It installs/removes only the exact managed guard directory, refusing edited or conflicting copies. Confirm `datapack list enabled` includes `file/tigercraft-legacy-floor` after startup. If not enabled, investigate configuration and enable from the local console before play. To test real negative-Y gameplay, stop Paper and restart with `CLASSROOM_LEGACY_FLOOR=0 bash startup.sh`; this disables the packet floor and removes the managed guard, without altering region files. The TuffClient experiment is incompatible with the normal classroom guard.
 
-Reference vanilla feature: https://mcasset.cloud/1.21.11/data/minecraft/worldgen/placed_feature/ore_diamond_medium.json
+The diamond pack is installed by default in legacy mode. The 1.21.11 placed feature `minecraft:ore_diamond_medium` uses two attempts per chunk, with a 7:1 weighted distribution between Y=-64..-4 and Y=5..15. That gives 0.25 shallow attempts and 1.75 deep attempts on average, versus the prior pack's 1 shallow and 2 deep attempts. Other vanilla ore features are unchanged. Ore must replace suitable blocks and is subject to the vanilla air exposure rule, so no vein is guaranteed. Previously generated chunks remain untouched. An exact prior managed pack is backed up under `world/.tigercraft-pack-backups/legacy-diamonds-v1` before migration; modified packs are refused. `CLASSROOM_LEGACY_DIAMONDS=0` skips installation, but installed packs remain active until explicitly disabled/removed. For rollback stop Paper and move only the diamond pack out of `world/datapacks`; start with the diamond flag set to 0. Existing ore stays unchanged.
+
+Verify both packs in `datapack list enabled`. CI covers static JSON, install/idempotency, config preservation, rollback and region-file fixtures, not game simulation. On a disposable world test /js/ at Y=0, falling through an opening, rescue in a cave, reconnect, and mine new chunks near Y=10. Test full-depth mode separately. Never delete region files.
+
+ViaBackwards configuration: https://viaversion.atlassian.net/wiki/spaces/VIAVERSION/pages/1418133529/ViaBackwards%2BConfiguration

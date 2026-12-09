@@ -206,14 +206,11 @@ If the plugin selector says `NOT BUILT / UNAVAILABLE`, that indicates a download
 
 ### Students cannot reach diamond depth?
 
-**Stable-client workaround (opt-in):** after backing up the world and stopping Paper, run
+**Default classroom mode:** `bash startup.sh` enables ViaBackwards' virtual bedrock layer at Y=0 and installs a small safety datapack. The bedrock is only sent to older clients; the server still has its full terrain. A player who slips below the floor in the Overworld is returned to the surface of their current column. This checks online player positions only, with no chunk sweeps or block edits. Nether and End are not subject to the rescue guard. Check `datapack list enabled` in the Paper console for `file/tigercraft-legacy-floor` and `file/tigercraft-legacy-diamonds` before play; if either is missing, stop and investigate before sharing the link.
 
-```bash
-CLASSROOM_LEGACY_DIAMONDS=1 bash startup.sh
-```
+Diamonds remain rare: the normal generation pack now averages one extra shallow placement attempt per four new chunks at Y=5–15, rather than one per chunk. This is an attempt, not a guaranteed vein, and it does not change existing chunks. Previously installed unmodified v1 packs are backed up and migrated. Use `CLASSROOM_LEGACY_DIAMONDS=0` to skip installing/updating the diamond pack; it does not disable a previously installed pack.
 
-This installs a small Minecraft 1.21.11 data pack that adds an average of one medium diamond-vein placement attempt per newly generated chunk around Y=5–15, while retaining the vanilla medium feature's average two deep attempts. Existing chunks, builds and inventories are not rewritten. Students can keep using `/js/` and mine around Y=10 in **previously unexplored terrain**. The pack persists after startup; check `datapack list enabled` in the Paper console for `file/tigercraft-legacy-diamonds`. If not enabled, enable it from the local console and restart Paper before exploring. This changes ore balance and does not make negative Y visible. See the [technical notes](docs/TECHNICAL.md#legacy-client-diamond-workaround) for validation and rollback.
-
+For an isolated full-depth test, stop Paper and use `CLASSROOM_LEGACY_FLOOR=0 bash startup.sh`. This reverses the virtual floor and removes only the exact managed guard pack. A previously installed diamond pack persists unless removed separately. Back up the world before testing and use the stable client for normal sessions.
 
 Paper already generates the full modern Overworld down to Y=-64, but the
 stable Eaglercraft 1.12.2 browser client at `/js/` cannot see the negative-Y

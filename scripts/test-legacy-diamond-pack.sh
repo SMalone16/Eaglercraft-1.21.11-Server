@@ -22,11 +22,11 @@ feature = json.loads((pack / "data/minecraft/worldgen/placed_feature/ore_diamond
 assert feature["feature"] == "minecraft:ore_diamond_medium"
 assert [x["type"] for x in feature["placement"]] == [
     "minecraft:count", "minecraft:in_square", "minecraft:height_range", "minecraft:biome"]
-assert feature["placement"][0]["count"] == 3
+assert feature["placement"][0]["count"] == 2
 height = feature["placement"][2]["height"]
 assert height["type"] == "minecraft:weighted_list"
 assert [(x["weight"], x["data"]["min_inclusive"]["absolute"], x["data"]["max_inclusive"]["absolute"])
-        for x in height["distribution"]] == [(2, -64, -4), (1, 5, 15)]
+        for x in height["distribution"]] == [(7, -64, -4), (1, 5, 15)]
 PY
 printf 'teacher customization\n' > "$pack/teacher-note.txt"
 if bash "$WORK/scripts/install-legacy-diamond-pack.sh"; then
