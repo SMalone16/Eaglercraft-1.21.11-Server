@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$ROOT/scripts/classroom-python.sh"
+classroom_require_python
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/scripts" "$WORK/classroom/datapacks" "$WORK/server/world/region"
@@ -13,7 +15,7 @@ bash "$WORK/scripts/install-legacy-diamond-pack.sh"
 diff -qr "$WORK/classroom/datapacks/tigercraft-legacy-diamonds" "$pack"
 bash "$WORK/scripts/install-legacy-diamond-pack.sh"
 grep -Fxq 'existing student terrain' "$WORK/server/world/region/r.0.0.mca"
-python3 - "$pack" <<'PY'
+classroom_python - "$pack" <<'PY'
 import json, pathlib, sys
 pack = pathlib.Path(sys.argv[1])
 meta = json.loads((pack / "pack.mcmeta").read_text())["pack"]

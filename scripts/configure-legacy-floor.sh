@@ -11,7 +11,9 @@ if ! grep -Fxq 'level-name=world' "$ROOT/server/server.properties" ||
     echo "Legacy floor requires the default normal Overworld. Use CLASSROOM_LEGACY_FLOOR=0 for custom worlds." >&2; exit 1
   fi
 fi
-python3 - "$ROOT" "$mode" "$VIAVERSION_VERSION" <<'PY'
+source "$ROOT/scripts/classroom-python.sh"
+classroom_require_python
+classroom_python - "$ROOT" "$mode" "$VIAVERSION_VERSION" <<'PY'
 import pathlib, sys, tempfile, zipfile, re, os, shutil, filecmp
 root = pathlib.Path(sys.argv[1])
 enabled = sys.argv[2] == "1"

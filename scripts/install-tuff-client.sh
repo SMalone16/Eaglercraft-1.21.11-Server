@@ -26,12 +26,15 @@ if [ -e "$TARGET" ]; then
   exit 1
 fi
 
-for cmd in curl git python3; do
+for cmd in curl git; do
   command -v "$cmd" >/dev/null 2>&1 || {
     echo "TuffClient installer: missing dependency: $cmd" >&2
     exit 1
   }
 done
+
+source "$ROOT_DIR/scripts/classroom-python.sh"
+classroom_require_python
 
 work="$(mktemp -d "$WEB_ROOT/.tuff-install.XXXXXXXX")"
 trap 'rm -rf "$work"' EXIT
@@ -48,7 +51,7 @@ fi
 
 # Unpack without trusting archive paths, preserve upstream launcher and client
 # scripts, then inject only TigerCraft's same-origin server-list entry.
-python3 - "$work" <<'PY'
+classroom_python - "$work" <<'PY'
 import pathlib
 import re
 import shutil

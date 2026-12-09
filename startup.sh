@@ -102,6 +102,11 @@ if [ ! -f "$VELOCITY_JAR" ]; then
   exit 1
 fi
 
+# Check before touching the session's plugins or world configuration.
+source "$ROOT_DIR/scripts/classroom-python.sh"
+classroom_require_python
+echo "Python runtime: $CLASSROOM_PYTHON_BIN"
+
 echo
 bash "$ROOT_DIR/scripts/select-classroom-plugins.sh"
 

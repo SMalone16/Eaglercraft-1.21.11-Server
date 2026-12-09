@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$ROOT/scripts/classroom-python.sh"
+classroom_require_python
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/scripts" "$WORK/classroom/datapacks" "$WORK/server/plugins" "$WORK/server/world/region"
-cp "$ROOT/scripts/configure-legacy-floor.sh" "$ROOT/stack-versions.env" "$WORK/scripts/"
+cp "$ROOT/scripts/configure-legacy-floor.sh" "$ROOT/scripts/classroom-python.sh" "$ROOT/stack-versions.env" "$WORK/scripts/"
 mv "$WORK/scripts/stack-versions.env" "$WORK/"
 cp -R "$ROOT/classroom/datapacks/tigercraft-legacy-floor" "$WORK/classroom/datapacks/"
 printf '%s\n' 'level-name=world' 'level-type=minecraft\:normal' > "$WORK/server/server.properties"
 printf 'unchanged\n' > "$WORK/server/world/region/r.0.0.mca"
 source "$WORK/stack-versions.env"
-python3 - "$WORK/server/plugins/ViaBackwards-$VIAVERSION_VERSION.jar" <<'PY'
+classroom_python - "$WORK/server/plugins/ViaBackwards-$VIAVERSION_VERSION.jar" <<'PY'
 import sys, zipfile
 with zipfile.ZipFile(sys.argv[1], "w") as z:
     z.writestr("assets/viabackwards/config.yml", "bedrock-at-y-0: false\nother-setting: true\n")
@@ -31,7 +33,7 @@ grep -Fxq 'bedrock-at-y-0: false' "$cfg"
 grep -Fxq 'other-setting: true' "$cfg"
 [ ! -e "$pack" ]
 grep -Fxq 'unchanged' "$WORK/server/world/region/r.0.0.mca"
-python3 - "$WORK/classroom/datapacks/tigercraft-legacy-floor" <<'PY'
+classroom_python - "$WORK/classroom/datapacks/tigercraft-legacy-floor" <<'PY'
 import json, pathlib, sys
 p = pathlib.Path(sys.argv[1])
 assert json.loads((p/"pack.mcmeta").read_text())["pack"]["min_format"] == [94,1]

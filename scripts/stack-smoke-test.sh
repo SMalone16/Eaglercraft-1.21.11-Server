@@ -12,6 +12,10 @@ fail() {
 }
 
 bash -n startup.sh
+bash -n scripts/classroom-python.sh
+bash scripts/test-classroom-python.sh
+source scripts/classroom-python.sh
+classroom_require_python
 bash -n scripts/install-tuff-client.sh
 bash -n scripts/diagnose-world-mapping.sh
 bash -n scripts/install-legacy-diamond-pack.sh
