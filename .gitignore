@@ -50,3 +50,12 @@ server/plugins/TAB*.jar
 # Optional TuffClient browser files: downloaded and verified at startup.
 /velocity/plugins/eaglerweb/web/tuff/
 /velocity/plugins/eaglerweb/web/.tuff-install.*/
+
+# Persistent default world data and generated compatibility configs must stay local.
+/server/world/
+/server/world_nether/
+/server/world_the_end/
+/server/plugins/TuffXPlus/
+/server/plugins/ViaBackwards/
+/server/plugins/ViaVersion/
+/server/plugins/ViaRewind/

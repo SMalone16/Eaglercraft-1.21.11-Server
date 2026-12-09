@@ -446,3 +446,15 @@ older working Via copies, reducing the chance of a partial upgrade.
 ## Operator safety
 
 Paper is bound to 127.0.0.1; the proxy remains the only public entry point. Offline usernames are unauthenticated, so startup requires an empty `server/ops.json`. Use the local console for administration. Back up and reconcile local tracked configuration before pulling updates; never delete world data to resolve a Git conflict. This does not provide player authentication.
+
+
+## Legacy-client diamond workaround
+
+The optional `CLASSROOM_LEGACY_DIAMONDS=1 bash startup.sh` installs `classroom/datapacks/tigercraft-legacy-diamonds` in the default normal Overworld's datapacks directory before Paper starts. Back up the stopped world first. The installer refuses to replace a differently configured pack or target a different world. The pack uses 1.21.11 data format 94.1 and overrides only `minecraft:ore_diamond_medium`'s placed feature. Vanilla uses two attempts uniformly at Y=-64 through -4. The replacement makes three attempts with 2:1 weighted deep/shallow ranges, preserving two deep attempts **in expectation** and adding one shallow attempt at Y=5–15. Veins may extend a few blocks outside their placement height. Other diamond features remain vanilla; the ore rules still require replaceable stone/deepslate and may discard air-exposed ore. This is not a guaranteed vein in each chunk or an exact preservation of the seed's original ore positions.
+
+- This is a workaround for the stable client, not a fix to its height range. No existing region blocks are changed, and the pack does not retro-generate ore. Use ungenerated chunks to test. It affects all players in the Overworld and can affect economy balance.
+- In the Paper console, check `datapack list enabled` and look for `file/tigercraft-legacy-diamonds`. If present only under available packs, run `datapack enable "file/tigercraft-legacy-diamonds"` and restart. If startup reports a registry or datapack error, stop and remove the installed pack directory after backing it up; do not use safe mode on the only classroom world.
+- Validate on a disposable copy: start Paper 1.21.11, generate new Overworld chunks, verify natural diamond ore around Y=10 and that it drops diamonds when mined using an iron pickaxe in /js/. Separately compare negative-Y terrain in native Java and /tuff/. The CI fixture verifies the JSON structure, installation idempotency and conflict handling; it is not a live game integration test.
+- To return to vanilla generation, stop Paper, move only `server/world/datapacks/tigercraft-legacy-diamonds` outside the datapacks directory, and restart without the environment flag. Already-generated ores stay as they are. Do not delete region files.
+
+Reference vanilla feature: https://mcasset.cloud/1.21.11/data/minecraft/worldgen/placed_feature/ore_diamond_medium.json

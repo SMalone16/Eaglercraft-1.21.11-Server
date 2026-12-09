@@ -64,6 +64,14 @@ grep -E '^(level-name|level-type|generator-settings|generate-structures|difficul
 grep -A 2 '^spawn-limits:' "$ROOT/server/bukkit.yml" | head -n 3 || true
 echo
 
+echo "LEGACY CLIENT DIAMOND PACK:"
+if [ -f "$ROOT/server/world/datapacks/tigercraft-legacy-diamonds/pack.mcmeta" ]; then
+  echo "  Installed. Confirm it is enabled in Paper console: datapack list enabled"
+  echo "  Only newly generated chunks get additional shallow diamond attempts."
+else
+  echo "  Not installed; stable /js/ uses vanilla shallow diamond distribution."
+fi
+echo
 echo "WORLD FILE PRESENCE (no chunks will be created or edited):"
 for name in world world_nether world_the_end; do
   path="$ROOT/server/$name"
