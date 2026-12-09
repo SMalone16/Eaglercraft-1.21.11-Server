@@ -119,6 +119,11 @@ if [ "${CLASSROOM_TUFF_AUTO_INSTALL:-1}" = "1" ]; then
 fi
 
 echo
+if [ "${CLASSROOM_LEGACY_DIAMONDS:-0}" = "1" ]; then
+  echo "Enabling opt-in legacy-client diamond generation..."
+  bash "$ROOT_DIR/scripts/install-legacy-diamond-pack.sh"
+fi
+
 echo "Validating classroom stack topology..."
 bash "$ROOT_DIR/scripts/stack-smoke-test.sh"
 
