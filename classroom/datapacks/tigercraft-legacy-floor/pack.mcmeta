@@ -1,0 +1,13 @@
+{
+  "pack": {
+    "description": "TigerCraft reversible legacy-client floor safety",
+    "min_format": [
+      94,
+      1
+    ],
+    "max_format": [
+      94,
+      1
+    ]
+  }
+}

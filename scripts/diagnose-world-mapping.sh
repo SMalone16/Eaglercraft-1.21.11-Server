@@ -52,8 +52,8 @@ fi
 if [ -f "$vb_cfg" ]; then
   grep -E '^bedrock-at-y-0:' "$vb_cfg" || true
   if grep -Eq '^bedrock-at-y-0:[[:space:]]*true' "$vb_cfg"; then
-    echo "  WARNING: ViaBackwards synthetic bedrock-at-y-0 is ON."
-    echo "           This is not recommended when testing TuffClient below-Y0 mining."
+    echo "  Legacy floor: virtual bedrock is ON (normal classroom mode)."
+    echo "  For full-depth testing use CLASSROOM_LEGACY_FLOOR=0."
   fi
 fi
 echo
@@ -64,6 +64,13 @@ grep -E '^(level-name|level-type|generator-settings|generate-structures|difficul
 grep -A 2 '^spawn-limits:' "$ROOT/server/bukkit.yml" | head -n 3 || true
 echo
 
+echo "LEGACY FLOOR GUARD:"
+if [ -f "$ROOT/server/world/datapacks/tigercraft-legacy-floor/pack.mcmeta" ]; then
+  echo "  Installed. Confirm enabled in Paper console: datapack list enabled"
+else
+  echo "  Not installed; no server-side legacy floor rescue guard."
+fi
+echo
 echo "LEGACY CLIENT DIAMOND PACK:"
 if [ -f "$ROOT/server/world/datapacks/tigercraft-legacy-diamonds/pack.mcmeta" ]; then
   echo "  Installed. Confirm it is enabled in Paper console: datapack list enabled"

@@ -17,6 +17,28 @@ if [ -e "$TARGET" ] || [ -L "$TARGET" ]; then
     echo "Legacy diamond pack already installed; existing files unchanged."
     exit 0
   fi
+  # Migrate only the exact previous managed pack; never overwrite teacher edits.
+  if [ ! -L "$TARGET" ] && [ -d "$TARGET" ] &&
+     [ -z "$(find "$TARGET" -type l -print -quit)" ] &&
+     [ "$(find "$TARGET" -type f | wc -l)" -eq 2 ] &&
+     [ "$(git hash-object "$TARGET/pack.mcmeta" 2>/dev/null || true)" = "da1de8d8d7b4df29c05953554a76e657422781c5" ] &&
+     [ "$(git hash-object "$TARGET/data/minecraft/worldgen/placed_feature/ore_diamond_medium.json" 2>/dev/null || true)" = "d2b09e1b68cfbb74d1c175db68cf11240636d9fa" ]; then
+    backup="$ROOT/server/world/.tigercraft-pack-backups/legacy-diamonds-v1"
+    mkdir -p "$(dirname "$backup")"
+    if [ -e "$backup" ] || [ -L "$backup" ]; then
+      echo "Legacy diamonds: previous backup exists; refusing overwrite." >&2; exit 1
+    fi
+    work="$(mktemp -d "$PACKS/.legacy-diamonds.XXXXXXXX")"
+    trap 'rm -rf "$work"' EXIT
+    cp -R "$SOURCE" "$work/pack"
+    mv -T "$TARGET" "$backup"
+    if ! mv -T "$work/pack" "$TARGET"; then
+      mv -T "$backup" "$TARGET"
+      exit 1
+    fi
+    echo "Legacy diamonds: migrated original managed pack to rarer generation; backup at $backup."
+    exit 0
+  fi
   echo "Legacy diamonds: existing pack differs; preserving it. Inspect $TARGET." >&2
   exit 1
 fi
