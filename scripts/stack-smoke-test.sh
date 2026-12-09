@@ -12,16 +12,12 @@ fail() {
 }
 
 bash -n startup.sh
-bash -n scripts/classroom-python.sh
-bash scripts/test-classroom-python.sh
-source scripts/classroom-python.sh
-classroom_require_python
+bash -n scripts/test-classroom-files.sh
+# Full installer regression fixtures run in CI, not on every classroom launch.
 bash -n scripts/install-tuff-client.sh
 bash -n scripts/diagnose-world-mapping.sh
 bash -n scripts/install-legacy-diamond-pack.sh
-bash scripts/test-legacy-diamond-pack.sh
 bash -n scripts/configure-legacy-floor.sh
-bash scripts/test-legacy-floor.sh
 # Pins are reviewed in stack-versions.env; verify matching stable asset URLs and actual bytes.
 [[ "$VIAVERSION_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "Via version must be a stable numeric release"
 [ "$VIAVERSION_URL" = "https://github.com/ViaVersion/ViaVersion/releases/download/$VIAVERSION_VERSION/ViaVersion-$VIAVERSION_VERSION.jar" ] || fail "Unexpected ViaVersion asset URL"

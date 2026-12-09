@@ -48,5 +48,12 @@ jobs:
       - name: Install pinned managed dependencies
         run: bash scripts/install-managed-dependencies.sh
 
+      - name: Run installer regression fixtures without Python
+        run: |
+          command -v jq
+          bash scripts/test-classroom-files.sh
+          bash scripts/test-legacy-diamond-pack.sh
+          bash scripts/test-legacy-floor.sh
+
       - name: Run stack smoke test
         run: bash scripts/stack-smoke-test.sh

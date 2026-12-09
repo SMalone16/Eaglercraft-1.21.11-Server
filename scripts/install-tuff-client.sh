@@ -26,15 +26,12 @@ if [ -e "$TARGET" ]; then
   exit 1
 fi
 
-for cmd in curl git; do
+for cmd in curl git java; do
   command -v "$cmd" >/dev/null 2>&1 || {
     echo "TuffClient installer: missing dependency: $cmd" >&2
     exit 1
   }
 done
-
-source "$ROOT_DIR/scripts/classroom-python.sh"
-classroom_require_python
 
 work="$(mktemp -d "$WEB_ROOT/.tuff-install.XXXXXXXX")"
 trap 'rm -rf "$work"' EXIT
@@ -51,83 +48,7 @@ fi
 
 # Unpack without trusting archive paths, preserve upstream launcher and client
 # scripts, then inject only TigerCraft's same-origin server-list entry.
-classroom_python - "$work" <<'PY'
-import pathlib
-import re
-import shutil
-import stat
-import sys
-import zipfile
-
-work = pathlib.Path(sys.argv[1])
-dest = work / "client"
-extracted = work / "extracted"
-extracted.mkdir()
-with zipfile.ZipFile(work / "tuff.zip") as archive:
-    files = archive.infolist()
-    if sum(x.file_size for x in files) > 140 * 1024 * 1024:
-        raise SystemExit("TuffClient installer: archive expands beyond 140 MB")
-    for info in files:
-        path = pathlib.PurePosixPath(info.filename)
-        if (path.is_absolute() or ".." in path.parts or
-                "\\" in info.filename or
-                stat.S_IFMT(info.external_attr >> 16) == stat.S_IFLNK):
-            raise SystemExit("TuffClient installer: unsafe ZIP entry")
-    archive.extractall(extracted)
-
-candidates = [
-    p.parent for p in extracted.rglob("classes.js")
-    if (p.parent / "index.html").is_file() and
-       (p.parent / "assets.epk").is_file()
-]
-if len(candidates) != 1:
-    raise SystemExit("TuffClient installer: expected one JS client root in archive")
-shutil.copytree(candidates[0], dest)
-
-# Injected before upstream scripts, so the game still owns its launcher and
-# receives a normal server-list entry pointing to this Codespace's WebSocket.
-bootstrap = """
-<script>
-(function () {
-  var currentOptions = window.eaglercraftXOpts;
-  var endpoint = window.location.origin.replace(/^http/, "ws");
-  function addClassroomServer(options) {
-    if (!options || typeof options !== "object") return;
-    var servers = Array.isArray(options.servers) ? options.servers : [];
-    if (!servers.some(function(s) { return s && s.addr === endpoint; })) {
-      servers.unshift({addr: endpoint, name: "TigerCraft (full-depth mining)"});
-    }
-    options.servers = servers;
-  }
-  addClassroomServer(currentOptions);
-  try {
-    Object.defineProperty(window, "eaglercraftXOpts", {
-      configurable: true,
-      enumerable: true,
-      get: function() { return currentOptions; },
-      set: function(value) {
-        currentOptions = value;
-        addClassroomServer(value);
-      }
-    });
-  } catch (e) {
-    // Retain upstream client behavior if the launcher has a locked option.
-  }
-})();
-</script>
-"""
-index = dest / "index.html"
-html = index.read_text(encoding="utf-8-sig")
-patched, count = re.subn(r"<head\b[^>]*>", lambda m: m.group(0) + bootstrap,
-                         html, count=1, flags=re.IGNORECASE)
-if count != 1:
-    raise SystemExit("TuffClient installer: upstream HTML has no <head> tag")
-index.write_text(patched, encoding="utf-8")
-(dest / "tigercraft-ready.txt").write_text(
-    "1.1UT15 dfeba8c1ffa6d935ab9b5ae9f4d4b8ffb884233e\n",
-    encoding="utf-8"
-)
-PY
+java "$ROOT_DIR/scripts/ClassroomFiles.java" tuff "$work" "$VERSION" "$ARCHIVE_GIT_BLOB"
 
 mv -T "$work/client" "$TARGET"
 echo "TuffClient available at /tuff/ (the stable /js/ client was not modified)."
