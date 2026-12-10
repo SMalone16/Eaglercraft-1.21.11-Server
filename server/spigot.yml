@@ -117,9 +117,9 @@ world-settings:
       ignore-spectators: false
     entity-tracking-range:
       players: 128
-      animals: 96
-      monsters: 96
-      misc: 96
+      animals: 64
+      monsters: 64
+      misc: 64
       display: 128
       other: 64
     ticks-per:

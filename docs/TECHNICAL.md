@@ -176,6 +176,8 @@ simulation-distance=4
 
 These are intentionally moderate. Lower them further only if profiling shows chunk/entity simulation is still the limiting factor.
 
+The classroom profile also caps per-player chunk generation/load/send at 16/60/35 chunks per second, respectively (formerly unlimited/100/75), and admits at most three joins per tick (formerly five). Animals, monsters and miscellaneous entities are tracked within 64 rather than 96 blocks; players and display entities retain their original ranges. These settings trade some distant entity visibility and peak exploration speed for smoother packet and mesh workloads. Existing per-world Spigot overrides can supersede the tracking defaults. See [the performance playbook](PERFORMANCE.md) for measurements and rollback.
+
 ## Profiling lag with Spark
 
 Modern Paper includes Spark.

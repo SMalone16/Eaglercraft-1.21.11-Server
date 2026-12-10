@@ -209,7 +209,9 @@ echo
 echo "When the server is ready:"
 echo "  1. Open the PORTS tab in Codespaces."
 echo "  2. Make port 25567 PUBLIC."
-echo "  3. Share the forwarded URL with /js/ for the known-good client."
+echo "  3. Share the forwarded URL (client chooser); /js/ is the known-good fallback."
+echo "     Chromebook: try /wasm/; /performance/ has settings and browser checks."
+echo "     Lag diagnosis (separate terminal): bash scripts/diagnose-performance.sh"
 echo "  4. Legacy floor mode: $LEGACY_FLOOR (0 = full-depth test)."
 echo "  5. In legacy mode, confirm the floor and diamond packs with: datapack list enabled."
 echo
