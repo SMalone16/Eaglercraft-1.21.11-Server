@@ -150,7 +150,7 @@ Check these three things first:
 2. Port **25567** is **Public** in the Codespaces PORTS tab.
 3. Students are using the URL ending in **/js/**.
 
-If the server feels slow, see [Technical setup and performance](docs/TECHNICAL.md).
+If the game feels slow, open `/performance/` on the classroom server for Chromebook settings and browser capability checks. Try `/wasm/` on a current Chrome browser, with VSync on; `/js/` remains the stable fallback. Teachers can run `bash scripts/diagnose-performance.sh` in a separate Codespaces terminal and use the [performance playbook](docs/PERFORMANCE.md) to distinguish client FPS, network delay, and server ticks.
 
 ---
 

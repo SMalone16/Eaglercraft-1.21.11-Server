@@ -26,6 +26,8 @@
 					var relayId = Math.floor(Math.random() * 3);
 					window.eaglercraftXOpts = {
 						demoMode: false,
+						// Avoid starving the browser event loop on the WASM build.
+						enforceVSync: true,
 						container: "game_frame",
 						assetsURI: "assets.epw",
 						worldsDB: "worlds",

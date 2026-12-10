@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TigerCraft | Chromebook performance</title>
+<style>
+body{font:16px/1.55 system-ui,sans-serif;background:#f6f7f9;color:#18202a;margin:0}
+main{max-width:760px;margin:32px auto;padding:24px;background:white;border-radius:14px}
+a{color:#174ea6}button,.launch{display:inline-block;padding:10px 15px;border:1px solid #174ea6;border-radius:8px;color:#fff;background:#174ea6;font:inherit;cursor:pointer;text-decoration:none;margin:4px 4px 4px 0}
+dt{font-weight:bold}dd{margin:0 0 10px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef1f4;padding:12px}h1{line-height:1.15}
+</style></head><body><main>
+<h1>Make TigerCraft run smoothly</h1>
+<p>Water looks choppy or the mouse feels slow? Try these settings first. Your world, inventory and gameplay do not change.</p>
+<a class="launch" href="/wasm/">Try WASM (faster on supported browsers)</a>
+<a class="launch" href="/js/">Stable JS fallback</a>
+<h2>Video Settings</h2><p>In the game, open Options → Video Settings. Names may vary by build.</p>
+<dl><dt>Shaders / dynamic lights</dt><dd>Off. Test these first when water causes stutter.</dd>
+<dt>Graphics</dt><dd>Fast; render distance 4 chunks (try 3 if necessary).</dd>
+<dt>VSync</dt><dd>On, especially with WASM. Try a 30 FPS limit if the client offers one and 60 FPS is unstable.</dd>
+<dt>Particles / clouds / smooth lighting</dt><dd>Decreased or minimal / off / low or off, as needed.</dd>
+<dt>Textures</dt><dd>Default resource pack. Close unused browser tabs and keep the Chromebook plugged in.</dd></dl>
+<p>Try a window instead of fullscreen if the device struggles. Only school IT should change managed browser or graphics policies.</p>
+<h2>Check this browser</h2><p>This optional check runs locally once, sends nothing, and does not measure in-game FPS or server lag.</p>
+<button id="check" type="button">Check graphics and WASM support</button>
+<pre id="result" aria-live="polite">Not checked yet.</pre>
+<h2>Still lagging?</h2><p>Press F3 in the game (or use its FPS display if available). Compare FPS while standing still and looking at land, then water. Tell your teacher both readings, the client used (JS or WASM), and whether other players also freeze. If only the picture is choppy, it is probably a device issue; delayed block breaking and rubber-banding may be network or server issues.</p>
+<p><a href="/">Back to client chooser</a></p>
+<script>
+"use strict";
+document.getElementById("check").addEventListener("click",function(){
+ const lines=[];
+ const wasm=typeof WebAssembly==="object";
+ lines.push("WebAssembly: "+(wasm?"available":"unavailable"));
+ const jspi=wasm&&typeof WebAssembly.Suspending==="function"&&typeof WebAssembly.promising==="function";
+ lines.push("WASM JSPI API: "+(jspi?"detected":"not detected; stable JS may be needed"));
+ let gl=null,version="";
+ try{gl=document.createElement("canvas").getContext("webgl2");if(gl)version="WebGL 2";else{gl=document.createElement("canvas").getContext("webgl");if(gl)version="WebGL 1";}}catch(e){}
+ lines.push("Graphics API: "+(version||"unavailable"));
+ if(gl){try{const ext=gl.getExtension("WEBGL_debug_renderer_info");if(ext){const renderer=String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));lines.push("Renderer: "+renderer);if(/swiftshader|llvmpipe|software/i.test(renderer))lines.push("Software rendering detected: ask school IT to check graphics acceleration.");}else lines.push("Renderer details not exposed by browser.");
+ const lose=gl.getExtension("WEBGL_lose_context");if(lose)lose.loseContext();}catch(e){lines.push("Renderer details unavailable.");}}
+ else lines.push("Ask school IT to check WebGL availability.");
+ lines.push("Device pixel ratio: "+window.devicePixelRatio);
+ lines.push("These are capability hints, not a guarantee that WASM launches or that graphics are hardware accelerated.");
+ document.getElementById("result").textContent=lines.join("\n");
+});
+</script></main></body></html>
