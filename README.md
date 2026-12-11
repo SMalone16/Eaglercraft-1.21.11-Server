@@ -32,7 +32,7 @@ A **Classroom Plugin Lab** menu will appear.
 
 Use the number keys to turn student plugins on or off, then choose **START SERVER**.
 
-Wait until Paper prints its normal **Done** message.
+Wait until Paper prints its normal **Done** message. The browser page may respond before the game backend is ready. For repeated connection failures, see [classroom login troubleshooting](docs/LOGIN.md).
 
 ### 4. Make the classroom port public
 
