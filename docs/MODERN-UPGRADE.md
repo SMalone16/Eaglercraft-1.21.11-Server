@@ -14,7 +14,7 @@ bash startup-modern.sh
 
 The first run creates `.tigercraft-modern/eula.txt` and stops until you personally read and accept the Minecraft server EULA. Once accepted, rerun the same command. The launcher downloads the official Paper build and checks its SHA-256, pins it locally, then starts a clean world with online authentication and a whitelist. It never copies the existing world, config, jars, legacy datapacks or player identities; it does not start Velocity, Via, Tuff or Eagler.
 
-After Paper prints Done, enter `whitelist add YOUR_JAVA_USERNAME` in the console. Use a licensed official Java Edition 1.21.11 client for the baseline. On a local machine enter 127.0.0.1:25565. If Paper is in a Codespace, use a private local TCP forward from the teacher workstation (GitHub CLI: `gh codespace ports forward 25565:25565 -c YOUR_CODESPACE_NAME`, keep it running). Do not make the raw game port public. Do not use the HTTPS port URL as a Java server address. If local forwarding is unavailable, use local Paper instead.
+After Paper prints Done, enter `whitelist add YOUR_JAVA_USERNAME` in the console. Use a licensed official Java Edition 1.21.11 client for the baseline. On a local machine enter 127.0.0.1:25565. If Paper is in a Codespace, use a private local TCP forward from the teacher workstation (GitHub CLI **v2.98.0 or later**: `gh codespace ports forward 25565:25565 -c YOUR_CODESPACE_NAME`, keep it running and confirm it reports a 127.0.0.1 listener; never use --all-interfaces). Do not make the raw game port public. Do not use the HTTPS port URL as a Java server address. If local forwarding is unavailable, use local Paper instead.
 
 ## 2. Add a personal Gaius client
 
