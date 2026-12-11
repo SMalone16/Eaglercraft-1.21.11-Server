@@ -137,6 +137,8 @@
 		# the specific server.
 		online_server_list_portfolios = true
 	[listener_list.ratelimit]
+		# Classroom NAT/forwarding can group 20 students under one apparent IP.
+		# Keep finite burst limits; avoid multi-minute lockouts for normal class arrivals.
 		# List of IPv4 and IPv6 addresses to disable ratelimiting for, use CIDR notation
 		# to specify entire subnets, default value includes localhost to ensure
 		# ratelimiting is disabled by default when EaglerXServer is used with nginx and
@@ -152,12 +154,12 @@
 			period = 90
 			# Sets the number of requests a single IP address can send in period seconds
 			# before being limited.
-			limit = 60
+			limit = 240
 			# Sets the number of requests a single IP address can send in period seconds
 			# before being locked out.
-			limit_lockout = 80
+			limit_lockout = 360
 			# Sets the total number of seconds a "lock out" should last on this limiter.
-			lockout_duration = 1200
+			lockout_duration = 120
 		# Sets ratelimit on login (server join) attempts.
 		[listener_list.ratelimit.login]
 			# If the rate limit should be enabled.
@@ -166,12 +168,12 @@
 			period = 50
 			# Sets the number of requests a single IP address can send in period seconds
 			# before being limited.
-			limit = 5
+			limit = 40
 			# Sets the number of requests a single IP address can send in period seconds
 			# before being locked out.
-			limit_lockout = 10
+			limit_lockout = 60
 			# Sets the total number of seconds a "lock out" should last on this limiter.
-			lockout_duration = 300
+			lockout_duration = 60
 		# Sets ratelimit on MOTD query types.
 		[listener_list.ratelimit.motd]
 			# If the rate limit should be enabled.
@@ -180,12 +182,12 @@
 			period = 30
 			# Sets the number of requests a single IP address can send in period seconds
 			# before being limited.
-			limit = 5
+			limit = 60
 			# Sets the number of requests a single IP address can send in period seconds
 			# before being locked out.
-			limit_lockout = 15
+			limit_lockout = 90
 			# Sets the total number of seconds a "lock out" should last on this limiter.
-			lockout_duration = 300
+			lockout_duration = 60
 		# Sets ratelimit on all other query types.
 		[listener_list.ratelimit.query]
 			# If the rate limit should be enabled.
@@ -208,9 +210,9 @@
 			period = 30
 			# Sets the number of requests a single IP address can send in period seconds
 			# before being limited.
-			limit = 10
+			limit = 160
 			# Sets the number of requests a single IP address can send in period seconds
 			# before being locked out.
-			limit_lockout = 20
+			limit_lockout = 240
 			# Sets the total number of seconds a "lock out" should last on this limiter.
-			lockout_duration = 300
+			lockout_duration = 60

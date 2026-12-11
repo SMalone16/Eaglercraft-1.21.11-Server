@@ -12,6 +12,14 @@ fail() {
 }
 
 bash -n startup.sh
+bash -n scripts/diagnose-login.sh
+# Keep the classroom login policy bounded without trusting unverified IP headers.
+grep -q '^login-ratelimit = 0$' velocity/velocity.toml || fail "Unexpected classroom Velocity login spacing"
+grep -q '^eagler_login_timeout = 25000$' velocity/plugins/eaglerxserver/settings.toml || fail "Unexpected Eagler login deadline"
+grep -Eq '^[[:space:]]*forward_ip = false$' velocity/plugins/eaglerxserver/listeners.toml || fail "Do not trust unverified forwarding headers"
+for section in ip login motd query http; do
+  awk -v target="[listener_list.ratelimit.$section]" '$1==target{inside=1;next} inside && $1 ~ /^\[/{exit} inside && $1=="enable" && $3=="true"{ok=1} END{exit !ok}' velocity/plugins/eaglerxserver/listeners.toml || fail "Eagler $section limiter must remain enabled"
+done
 bash -n scripts/test-classroom-files.sh
 # Full installer regression fixtures run in CI, not on every classroom launch.
 bash -n scripts/install-tuff-client.sh

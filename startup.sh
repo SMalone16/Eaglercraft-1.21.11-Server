@@ -217,6 +217,8 @@ echo "Codespaces should detect this address and forward the port:"
 echo "http://localhost:25567/"
 echo
 echo "Waiting for Paper to finish starting..."
+echo "Do not have students join until Paper prints its Done message."
+echo "If joins fail repeatedly, in a second terminal run: bash scripts/diagnose-login.sh"
 echo "------------------------------------------------------------"
 
 cd "$ROOT_DIR/server"

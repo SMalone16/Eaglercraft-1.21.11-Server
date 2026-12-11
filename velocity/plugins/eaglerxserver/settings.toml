@@ -8,7 +8,8 @@ server_uuid = "2f696a6d-78de-4d0a-b6cf-f31c111243c2"
 # can stay in the login phase before being disconnected, this is necessary because
 # WebSocket ping frames could be used to keep a connection from timing out forever
 # without ever having to advance it to the next state
-eagler_login_timeout = 10000
+# Allow a slow Chromebook or a busy proxy time to finish login, still bounded.
+eagler_login_timeout = 25000
 # Default value is 4096, sets the maximum length for the initial request line
 http_max_initial_line_length = 4096
 # Default value is 16384, sets the maximum combined length of all initial headers
