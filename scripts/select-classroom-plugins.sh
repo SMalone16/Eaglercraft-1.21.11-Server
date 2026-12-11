@@ -3,8 +3,14 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CATALOG_FILE="$ROOT_DIR/classroom/plugins.conf"
-PLUGIN_DIR="$ROOT_DIR/server/plugins"
-STATE_FILE="$ROOT_DIR/.classroom-plugin-selection"
+# The modern experiment opts into its own fixed runtime. Never reuse legacy state.
+if [ "${CLASSROOM_MODERN_RUNTIME:-0}" = "1" ]; then
+  PLUGIN_DIR="$ROOT_DIR/.tigercraft-modern/plugins"
+  STATE_FILE="$ROOT_DIR/.tigercraft-modern/.classroom-plugin-selection"
+else
+  PLUGIN_DIR="$ROOT_DIR/server/plugins"
+  STATE_FILE="$ROOT_DIR/.classroom-plugin-selection"
+fi
 RUNTIME_PREFIX="classroom-session-"
 
 # A unique URL query avoids serving a previously cached GitHub raw JAR after
@@ -115,7 +121,7 @@ print_menu() {
   echo " Classroom Plugin Lab - choose this session's plugins"
   echo "============================================================"
   echo
-  echo "Core server/compatibility plugins stay enabled automatically."
+  echo "Core server plugins, if configured, stay enabled automatically."
   echo "Toggle only the student/classroom plugins you want to test."
   echo "Minecraft Economy is a standalone private playtest; select it alone."
   echo "Select u for the full four-plugin Undercity adventure."
@@ -359,6 +365,12 @@ install_selected_plugins() {
 }
 
 load_saved_selection
+# Base-server tests need no remote plugin availability requests.
+if [ "${CLASSROOM_PLUGINS:-}" = "none" ]; then
+  set_selection_from_env none
+  install_selected_plugins
+  exit 0
+fi
 refresh_availability
 
 if [ -n "${CLASSROOM_PLUGINS:-}" ]; then

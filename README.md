@@ -1,5 +1,7 @@
 # Eaglercraft Classroom Server
 
+> **ExperimentalUpgrade:** For the separate native 1.21.11 / Gaius teacher-only experiment, see [TigerCraft Modern](docs/MODERN-UPGRADE.md). Start with `bash startup-modern.sh`; the existing `startup.sh` remains the legacy path.
+
 Run a browser-based Minecraft classroom server from GitHub Codespaces.
 
 Students only need a web browser. Teachers run the server from the Codespace terminal, choose which classroom plugins to test, and share one link.

@@ -59,3 +59,6 @@ server/plugins/TAB*.jar
 /server/plugins/ViaBackwards/
 /server/plugins/ViaVersion/
 /server/plugins/ViaRewind/
+
+# Isolated native Minecraft experiment; never commit world, credentials or runtime artifacts.
+/.tigercraft-modern/
