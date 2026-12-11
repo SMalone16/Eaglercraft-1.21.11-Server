@@ -2,7 +2,8 @@
 # Hermetic checks: never downloads game content, starts Java, or edits real world data.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-bash -n "$ROOT/startup-modern.sh" "$ROOT/scripts/select-classroom-plugins.sh"
+bash -n "$ROOT/startup-modern.sh"
+bash -n "$ROOT/scripts/select-classroom-plugins.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/repo/scripts" "$TMP/bin" "$TMP/repo/server"
